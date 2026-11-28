@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-labelledby="title desc">
+  <title id="title">Tinta for Pi</title>
+  <desc id="desc">Inkling 2 Mini on Apple Silicon. A token stream separates into a reused prefix and three new turns.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" x2="1" y2="1">
+      <stop stop-color="#071814"/>
+      <stop offset="1" stop-color="#102e27"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#88b8a4" stroke-opacity=".15"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="340" rx="28" fill="url(#background)"/>
+  <path d="M634 0H1252Q1280 0 1280 28V312Q1280 340 1252 340H634Z" fill="url(#grid)"/>
+  <path d="M634 48V292" stroke="#638f80" stroke-opacity=".4"/>
+  <text x="62" y="83" fill="#a5e4cd" font-family="monospace" font-size="20" letter-spacing="3">INKLING 2 MINI / APPLE SILICON</text>
+  <text x="56" y="181" fill="#f1fbf6" font-family="Georgia,serif" font-size="103" letter-spacing="-5">Tinta for Pi</text>
+  <text x="64" y="236" fill="#c4ddd2" font-family="Arial,sans-serif" font-size="27">Local coding with fewer generated tokens</text>
+  <rect x="64" y="273" width="70" height="4" rx="2" fill="#5addad"/>
+  <g font-family="monospace" font-size="18" fill="#abccc0">
+    <text x="688" y="82" letter-spacing="2">PROMPT PREFIX</text>
+    <text x="1018" y="82" letter-spacing="2">NEW TURN</text>
+  </g>
+  <g fill="none" stroke="#6fe9b9" stroke-linecap="round" stroke-width="3">
+    <path d="M687 132H936Q960 132 960 153V186Q960 207 984 207H1209" opacity=".7"/>
+    <path d="M687 207H1209"/>
+    <path d="M687 282H936Q960 282 960 261V228Q960 207 984 207H1209" opacity=".7"/>
+  </g>
+  <g fill="#143d31" stroke="#78dbb8" stroke-width="2">
+    <rect x="710" y="114" width="50" height="36" rx="7"/>
+    <rect x="774" y="114" width="50" height="36" rx="7"/>
+    <rect x="838" y="114" width="50" height="36" rx="7"/>
+    <rect x="710" y="189" width="50" height="36" rx="7"/>
+    <rect x="774" y="189" width="50" height="36" rx="7"/>
+    <rect x="838" y="189" width="50" height="36" rx="7"/>
+    <rect x="710" y="264" width="50" height="36" rx="7"/>
+    <rect x="774" y="264" width="50" height="36" rx="7"/>
+    <rect x="838" y="264" width="50" height="36" rx="7"/>
+  </g>
+  <g fill="#b4f5dd">
+    <rect x="1018" y="189" width="45" height="36" rx="7"/>
+    <rect x="1076" y="189" width="45" height="36" rx="7" opacity=".78"/>
+    <rect x="1134" y="189" width="45" height="36" rx="7" opacity=".52"/>
+    <circle cx="960" cy="207" r="8"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+use_default_settings: true
+general:
+  instance_name: Tinta Search
+server:
+  limiter: false
+  image_proxy: false
+search:
+  formats:
+    - html
+    - json
