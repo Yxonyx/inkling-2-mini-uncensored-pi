@@ -4,7 +4,7 @@ This release contains the continuation adapter tested with native MLX and the Pi
 
 ## Load on Apple Silicon
 
-Follow the [native MLX setup](../README.md#native-mlx-backend) to prepare `NATIVE_MODEL` and the pinned runtime. Download and extract the [v0.1.0 adapter](https://github.com/Yxonyx/inkling-pi-mlx-optimization/releases/tag/v0.1.0) from the release.
+Follow the [native MLX setup](../docs/runtime.md#native-mlx-backend) to prepare `NATIVE_MODEL` and the pinned runtime. Download and extract the [v0.1.0 adapter](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0) from the release.
 
 ```sh
 mkdir -p adapters

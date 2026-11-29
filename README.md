@@ -1,10 +1,10 @@
-<img src="assets/tinta-banner.svg" width="1200" alt="Tinta for Pi. Local Inkling 2 Mini on Apple Silicon.">
+<img src="assets/tinta-banner.svg" width="1200" alt="Tinta for Pi. Inkling 2 Mini uncensored setup, optimized for Apple Silicon.">
 
-# Local Inkling 2 Mini for Pi
+# Inkling 2 Mini Uncensored for Pi
 
-Run Inkling 2 Mini with the [Pi coding agent](https://github.com/earendil-works/pi) on Apple Silicon. Tinta reuses the exact shared prompt prefix across turns. Its coding adapter targets fewer generated tokens per task. Optional web search returns short passages and source links.
+Tinta is a community project for running [Thinking Machines Lab’s Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) with the [Pi coding agent](https://github.com/earendil-works/pi). It includes an uncensored setup, token-efficient Pi fine-tuning, and MLX inference optimized for Apple Silicon. The runtime reuses the exact shared prompt prefix across turns. Optional search returns short passages and source links.
 
-**[Quick start](#quick-start)** · **[Benchmark data](RESULTS.md)** · **[Download the published preview](https://github.com/Yxonyx/inkling-pi-mlx-optimization/releases/tag/v0.1.0)**
+**[Quick start](#quick-start)** · **[Benchmark data](RESULTS.md)** · **[Download the published preview](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0)**
 
 ## Measured on two separate tracks
 
@@ -30,7 +30,7 @@ Add `--search` for the optional SearXNG extension. The launcher stops its servic
 
 | Variant | Use | Status |
 |---|---|---|
-| [Bilingual attention LoRA v0.1.0](results/adapter-v0.1.0.md) | Try the published MLX preview | [Download](https://github.com/Yxonyx/inkling-pi-mlx-optimization/releases/tag/v0.1.0) |
+| [Bilingual attention LoRA v0.1.0](results/adapter-v0.1.0.md) | Try the published MLX preview | [Download](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0) |
 | [Inkling-2-Mini-Pi-LoRA](model-cards/Inkling-2-Mini-Pi-LoRA.md) | Coding in Pi | s034 release candidate |
 | [Inkling-2-Mini-Pi-HU-LoRA](model-cards/Inkling-2-Mini-Pi-HU-LoRA.md) | Hungarian conversation and optional search | HU-R1 release candidate |
 
