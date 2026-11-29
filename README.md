@@ -1,20 +1,20 @@
-<img src="assets/tinta-banner.svg" width="1200" alt="Tinta for Pi. Local Inkling 2 Mini on Apple Silicon.">
+<img src="assets/inkling-mlx-banner.png" width="1200" alt="Inkling 2 Mini Pi LoRA for Apple Silicon. Fast local inference with MLX. Tested on uncensored MLX.">
 
-# Local Inkling 2 Mini for Pi
+# Inkling 2 Mini Pi LoRA
 
-Run [Thinking Machines Lab’s Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) in the [Pi coding agent](https://github.com/earendil-works/pi) on Apple Silicon. Tinta provides a local launcher, exact prompt-prefix reuse in MLX, and a web-search extension.
+**s034** is a rank-16 LoRA for [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini), tuned for token-efficient coding in [Pi](https://github.com/earendil-works/pi). We recommend Pi because its tool format and workflow were used for both training and the SWE evaluation.
 
 > **Experimental project.** The work so far has focused on experimentation and evaluation. Further fine-tuning is likely.
 
-**[Download s034 on Hugging Face](https://huggingface.co/kaisers/Inkling-2-Mini-Pi-LoRA)** · **[Quick start](#quick-start)** · **[Benchmark data](RESULTS.md)**
+**[Download s034 on Hugging Face](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-MLX-Pi-LoRA)** · **[Quick start](#quick-start)** · **[Web search](#web-search-for-factual-questions)** · **[Benchmark data](RESULTS.md)**
 
-## Download and checkpoint status
+## What to download
 
-| Checkpoint | Availability and evidence |
+| Component | Use |
 | --- | --- |
-| **v0.1.0 bilingual LoRA** | [Download the earlier standalone preview](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0) for the original Inkling 2 Mini base. |
-| **s034 Pi LoRA** | [Download PEFT or the oMLX adapter](https://huggingface.co/kaisers/Inkling-2-Mini-Pi-LoRA). The SWE result below was measured with s034 on the original base. [Model card](model-cards/Inkling-2-Mini-Pi-LoRA.md) |
-| **Uncensored MLX build** | Local checkpoint. The s034 adapter loaded and answered in Pi. The combined SWE and token-use evaluation is separate. [Evaluation plan](docs/evaluation.md#combined-checkpoint-validation) |
+| **s034 Pi LoRA** | Use the `omlx/` export on Apple Silicon. The [same download](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-MLX-Pi-LoRA) also contains PEFT weights for the pinned original Inkling checkpoint. |
+| **Base model** | Start with the public [Inkling 2 Mini oQ4e snapshot](https://huggingface.co/mlx-community/Inkling-2-Mini-oQ4e-mtp), pinned below. |
+| **Uncensored MLX compatibility** | s034 loaded and responded in Pi with a local uncensored base. If you already have a compatible uncensored oMLX snapshot, pass its path to the same launcher. The public download contains the standalone s034 adapter. |
 
 ## Measured on two separate tracks
 
@@ -28,17 +28,40 @@ The SWE token comparison was exploratory. Its estimate on passing trials was 7.4
 
 ## Quick start
 
-Install the [pinned dependencies](docs/runtime.md#setup) and download the [pinned oMLX-compatible snapshot](docs/runtime.md#setup). Start Pi in its own profile, with a loopback model server:
+On Apple Silicon, use MLX through oMLX to keep inference on the Mac. Prompt-prefix caching reuses matching context across requests, which helps when Pi resends tool definitions and conversation history. You’ll need macOS 15 or later, Node.js 22.19 or later, `uv`, and the Hugging Face `hf` CLI.
 
 ```sh
-sh profiles/pi-native/start.sh /path/to/inkling-snapshot
+git clone https://github.com/Yxonyx/inkling-2-mini-uncensored-pi.git
+cd inkling-2-mini-uncensored-pi
+uv venv --python 3.12 .venv-omlx
+uv pip sync --python .venv-omlx/bin/python results/m2-max/omlx-requirements.txt
+npm ci --ignore-scripts
 ```
 
-Add `--search` to enable the SearXNG extension. We recommend it for factual questions in both English and Hungarian. It gives the compact model sources to check current details and facts it may recall unreliably. The launcher stops its services when Pi exits. [Search setup](docs/pi-search.md) · [Native MLX and oMLX guides](docs/runtime.md)
+Download the public base (about 16.9 GB) and the oMLX adapter, then launch Pi.
+
+```sh
+MODEL=$(hf download mlx-community/Inkling-2-Mini-oQ4e-mtp \
+  --revision 3eea042751cd296b7266628a8342c1749242e1fe --quiet)
+ADAPTER=$(hf download kaisers/Inkling-2-Mini-Uncensored-MLX-Pi-LoRA --include 'omlx/*' --quiet)
+TINTA_LORA_DIR="$ADAPTER/omlx" sh profiles/pi-native/start.sh "$MODEL"
+```
+
+The launcher opens an isolated Pi profile and shuts down the services it started when Pi exits. [Runtime guide](docs/runtime.md)
+
+## Web search for factual questions
+
+Use search for recent information, niche facts, and claims that need sources. The Pi extension gives the compact model ranked links and short passages it can cite. Start Docker with Compose, or point `PI_SEARXNG_URL` at a SearXNG instance with JSON search enabled. Then rerun the launch command with `--search`.
+
+```sh
+TINTA_LORA_DIR="$ADAPTER/omlx" sh profiles/pi-native/start.sh "$MODEL" --search
+```
+
+Try asking Pi to look something up and cite its sources. Coding sessions can use the launch command above without search. [Search setup and examples](docs/pi-search.md)
 
 ## Training
 
-The Pi adapter learns from its own shortest verified solutions and then trains with on-policy math and SWE GRPO.
+s034 learned from its own shortest verified solutions, followed by math GRPO and 34 SWE-GRPO updates in Pi. The public s034 checkpoint predates the separate Hungarian language fine-tuning. [Training and evaluation](docs/evaluation.md)
 
 ## Architecture
 
@@ -46,7 +69,7 @@ The Pi adapter learns from its own shortest verified solutions and then trains w
 flowchart LR
     subgraph Client["Pi session"]
         U["User"] --> P["Tinta profile"]
-        P --> T["Optional search tools"]
+        P --> T["Web search tools (--search)"]
     end
     subgraph MLX["Local MLX host"]
         A["Loopback API"] --> C["Exact prefix reuse"] --> I["Inkling 2 Mini with selected LoRA"]
@@ -59,8 +82,6 @@ flowchart LR
     classDef anchor fill:#12483f,stroke:#32a58b,color:#fff,stroke-width:2px
     class P,I anchor
 ```
-
-[Training lineage and the evaluation plan](docs/evaluation.md)
 
 > **Responsible use.** An uncensored build may comply with requests the standard model refuses. Limit agent permissions and review proposed actions and generated commands. Search queries reach upstream providers through SearXNG.
 

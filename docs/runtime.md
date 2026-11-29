@@ -2,7 +2,7 @@
 
 ## Setup
 
-The oMLX setup below supports Pi and OpenCode. For the native checkpoint, see the [native MLX backend](#native-mlx-backend).
+For an interactive s034 session in Pi, use the [quick start](../README.md#quick-start). It launches Pi and its oMLX server together. The standalone oMLX setup below is for direct API checks and benchmarks. The [native MLX backend](#native-mlx-backend) is also available.
 
 The recorded configuration uses Python 3.12, Pi 1.6.0, OpenCode 1.19.5, and oMLX 0.8.2. Use macOS on Apple Silicon, Node.js 22.19 or later, `uv`, and the Hugging Face `hf` CLI. OpenCode is required only for its agent smoke and matrix runs.
 

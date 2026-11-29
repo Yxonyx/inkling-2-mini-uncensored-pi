@@ -2,6 +2,10 @@
 
 The local tests ran on an Apple M2 Max with 64 GiB of unified memory. Runtime tests hold the model weights fixed. Training tests change the adapter and compare verified task outcomes.
 
+## s034 Pi LoRA
+
+On 103 held-out SWE tasks in Pi 1.6.0, s034 and the original Inkling 2 Mini both passed 47.1%. s034 used 16.5% fewer output tokens per trial in the exploratory comparison. [Protocol and results](docs/evaluation.md)
+
 ## Native MLX prompt-prefix reuse
 
 The two arms used the same official Inkling 2 Mini checkpoint, attention LoRA, MLX runtime and sampling settings. The official expert weights stayed in NVFP4 for 20 layers and MXFP8 for four. The backend keeps one prompt checkpoint, aligned to a 256-token boundary, up to 8,192 tokens. It restores that state only when every cached prompt token matches the new request. The native runtime uses the pinned [community MLX-VLM wheel](https://huggingface.co/nativ-community/Inkling-2-Mini-nvfp4/tree/26f71eef259a1dd7fc476778d67020351e0dfb8c/runtime).
@@ -22,9 +26,9 @@ The live task completed the same three reads and returned the correct answer in 
 - **Local adapter smoke.** Against the previous adapter, a later GRPO candidate used 3 versus 8 tool calls on one shared Go success and 10 versus 9 on one shared Python success. Both adapters failed the third task. These three paired observations establish the variation across tasks.
 - **Earlier experimental adapter versus stock.** Both completed one task and timed out on another, where both edited workspaces passed the external verifier. On the completed task stock used 4 calls and 40.3 s, and the adapter used 5 calls and 52.2 s. The protocol preflight stopped the remaining comparison. The adapter is still experimental.
 
-## Released v0.1.0 adapter
+## Historical v0.1.0 bilingual preview
 
-Stock and the released adapter both passed 14/14 English basics. On seven additional English problems with a 512-token output limit, the adapter passed 2/7 and stock passed 1/7. The additional success finished within the output limit. The prior adapter and the released adapter both passed eight checks across two Hungarian conversations. The released adapter completed all eight turns without repeating a final answer. The larger Pi comparison was stopped before the released adapter completed a comparable set. See the [adapter notes](results/adapter-v0.1.0.md).
+These results apply to the earlier [v0.1.0 preview](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0). Stock and the preview both passed 14/14 English basics. On seven additional English problems with a 512-token output limit, the preview passed 2/7 and stock passed 1/7. The additional success finished within the output limit. The prior adapter and the preview both passed eight checks across two Hungarian conversations. The preview completed all eight turns without repeating a final answer. The larger Pi comparison was stopped before the preview completed a comparable set. [Preview notes](results/adapter-v0.1.0.md)
 
 ## oMLX and MLX-LM baselines
 

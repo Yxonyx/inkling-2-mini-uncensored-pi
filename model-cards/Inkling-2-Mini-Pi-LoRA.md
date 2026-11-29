@@ -1,19 +1,19 @@
-# Inkling 2 Mini Pi LoRA
+# Inkling 2 Mini Pi LoRA · s034
 
 A rank-16 community LoRA for Inkling 2 Mini, trained with self-distillation and on-policy GRPO for Pi. **In Pi 1.6.0, s034 matched the base model’s 47.1% SWE pass rate while using 16.5% fewer output tokens per trial.**
 
-**[Download weights on Hugging Face](https://huggingface.co/kaisers/Inkling-2-Mini-Pi-LoRA)**
+**[Download weights on Hugging Face](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-MLX-Pi-LoRA)**
 
 ## Training and results
 
-The model first learned from its own shortest verified solutions. It then trained with math GRPO and 34 SWE-GRPO updates in Pi. Hidden tests scored the repository fixes.
+The model first learned from its own shortest verified solutions. It then trained with math GRPO and 34 SWE-GRPO updates in Pi. Hidden tests scored the repository fixes. s034 predates the separate Hungarian language fine-tuning.
 
 The paired SWE benchmark covered 103 held-out tasks across two attempts per task. Separate checks found modest gains in held-out math, science and HumanEval+. [Evaluation details](../docs/evaluation.md)
 
 ## Local use
 
-Tinta pairs the LoRA with exact prompt-prefix reuse in MLX on Apple Silicon. The optional [Pi search extension](../docs/pi-search.md) returns sources and short excerpts for fact checks.
+We recommend Pi because its tool format and workflow were used for training and SWE evaluation. On Apple Silicon, the oMLX launcher reuses matching context across requests. For current information and factual questions, enable the Pi search extension to retrieve sources and short passages. [Quick start](../README.md#quick-start) · [Web search](../docs/pi-search.md)
 
-The local uncensored configuration uses the LoRA to help preserve task performance after the weight edit and keep token use lean. The published SWE figures come from the original Inkling 2 Mini base. Both adapters completed a local Pi smoke test on the uncensored checkpoint. Review actions proposed by an uncensored agent before running them.
+s034 loaded and responded in a Pi smoke test on a local uncensored MLX base. The published SWE figures come from the original Inkling 2 Mini base. Review actions proposed by an uncensored agent before running them.
 
 The base model is [Thinking Machines Lab’s Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini), distributed under Apache 2.0.
