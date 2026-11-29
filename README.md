@@ -28,7 +28,7 @@ Install the [pinned dependencies](docs/runtime.md#setup) and download a compatib
 sh profiles/pi-native/start.sh /path/to/inkling-snapshot
 ```
 
-Add `--search` for the optional SearXNG extension. The launcher stops its services when Pi exits. [Search setup](docs/pi-search.md) · [Native MLX and oMLX guides](docs/runtime.md)
+Add `--search` to enable the SearXNG extension. We recommend it for factual questions in both English and Hungarian. It gives the compact model sources to check current details and facts it may recall unreliably. The launcher stops its services when Pi exits. [Search setup](docs/pi-search.md) · [Native MLX and oMLX guides](docs/runtime.md)
 
 ## Models
 
