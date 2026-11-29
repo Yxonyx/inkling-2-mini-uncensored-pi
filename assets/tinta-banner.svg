@@ -13,7 +13,7 @@
   <rect width="1280" height="340" rx="28" fill="url(#background)"/>
   <path d="M634 0H1252Q1280 0 1280 28V312Q1280 340 1252 340H634Z" fill="url(#grid)"/>
   <path d="M634 48V292" stroke="#638f80" stroke-opacity=".4"/>
-  <text x="62" y="83" fill="#a5e4cd" font-family="monospace" font-size="20" letter-spacing="3">INKLING 2 MINI / UNCENSORED</text>
+  <text x="62" y="83" fill="#a5e4cd" font-family="monospace" font-size="20" letter-spacing="3">INKLING 2 MINI / APPLE SILICON</text>
   <text x="56" y="181" fill="#f1fbf6" font-family="Georgia,serif" font-size="103" letter-spacing="-5">Tinta for Pi</text>
   <text x="64" y="236" fill="#c4ddd2" font-family="Arial,sans-serif" font-size="27">Pi fine-tuning and optimized MLX inference</text>
   <rect x="64" y="273" width="70" height="4" rx="2" fill="#5addad"/>

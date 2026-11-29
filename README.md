@@ -1,14 +1,25 @@
-<img src="assets/tinta-banner.svg" width="1200" alt="Tinta for Pi. Inkling 2 Mini uncensored setup, optimized for Apple Silicon.">
+<img src="assets/tinta-banner.svg" width="1200" alt="Tinta for Pi. Local Inkling 2 Mini on Apple Silicon.">
 
-# Inkling 2 Mini Uncensored for Pi
+# Local Inkling 2 Mini for Pi
 
-Tinta is a community project for running [Thinking Machines Lab’s Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) with the [Pi coding agent](https://github.com/earendil-works/pi). It combines token-efficient Pi LoRAs with an optional uncensored setup and MLX inference optimized for Apple Silicon. MLX reuses the exact shared prompt prefix across turns. A separate Pi extension adds web search with ranked sources and short excerpts.
+Run [Thinking Machines Lab’s Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) in the [Pi coding agent](https://github.com/earendil-works/pi) on Apple Silicon. Tinta provides a local launcher, exact prompt-prefix reuse in MLX, and a web-search extension.
 
 > **Experimental project.** The work so far has focused on experimentation and evaluation. Further fine-tuning is likely.
 
-**[Quick start](#quick-start)** · **[Benchmark data](RESULTS.md)** · **[Download the published preview](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0)**
+**[Quick start](#quick-start)** · **[Benchmark data](RESULTS.md)** · **[Download the v0.1.0 LoRA preview](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0)**
 
 [Magyar nyelvű projektoldal](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi-hu)
+
+## Download and checkpoint status
+
+| Checkpoint | Availability and evidence |
+| --- | --- |
+| **v0.1.0 bilingual LoRA** | [Download the earlier standalone preview](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0) for the original Inkling 2 Mini base. |
+| **s034 Pi LoRA** | Release candidate. The SWE result below was measured with s034 on the original base. [Model card](model-cards/Inkling-2-Mini-Pi-LoRA.md) |
+| **HU-R1 Pi LoRA** | Release candidate for Hungarian conversation. [Hungarian project](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi-hu) |
+| **Uncensored MLX build** | Local checkpoint. Both adapters loaded and answered in Pi. The combined SWE and token-use evaluation is separate. [Evaluation plan](docs/evaluation.md#combined-checkpoint-validation) |
+
+The standalone s034 and HU-R1 downloads are planned for Hugging Face.
 
 ## Measured on two separate tracks
 
@@ -22,7 +33,7 @@ The SWE token comparison was exploratory. Its estimate on passing trials was 7.4
 
 ## Quick start
 
-Install the [pinned dependencies](docs/runtime.md#setup) and download a compatible Inkling snapshot. Start Pi in its own profile, with a loopback model server:
+Install the [pinned dependencies](docs/runtime.md#setup) and download the [pinned oMLX-compatible snapshot](docs/runtime.md#setup). Start Pi in its own profile, with a loopback model server:
 
 ```sh
 sh profiles/pi-native/start.sh /path/to/inkling-snapshot
@@ -30,17 +41,9 @@ sh profiles/pi-native/start.sh /path/to/inkling-snapshot
 
 Add `--search` to enable the SearXNG extension. We recommend it for factual questions in both English and Hungarian. It gives the compact model sources to check current details and facts it may recall unreliably. The launcher stops its services when Pi exits. [Search setup](docs/pi-search.md) · [Native MLX and oMLX guides](docs/runtime.md)
 
-## Models
-
-| Variant | Use | Status |
-|---|---|---|
-| [Bilingual attention LoRA v0.1.0](results/adapter-v0.1.0.md) | Try the published MLX preview | [Download](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0) |
-| [Inkling-2-Mini-Pi-LoRA](model-cards/Inkling-2-Mini-Pi-LoRA.md) | Coding in Pi | s034 release candidate |
-| [Inkling-2-Mini-Pi-HU-LoRA](model-cards/Inkling-2-Mini-Pi-HU-LoRA.md) | Hungarian conversation and optional search | HU-R1 release candidate |
+## Training
 
 The Pi adapter learns from its own shortest verified solutions and then trains with on-policy math and SWE GRPO. The Hungarian variant builds on it with supervised fine-tuning on 2,591 DeepSeek responses. Both adapters work with the separate Pi search extension.
-
-Both release candidates completed a local Pi smoke test on the same uncensored MLX checkpoint. In that configuration, the fine-tuning is intended to support task performance and token efficiency. The SWE figures above are from the original base. The published v0.1.0 preview is an earlier checkpoint.
 
 ## Architecture
 
