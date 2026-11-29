@@ -2,9 +2,9 @@
 
 ```mermaid
 flowchart TB
-    Base["Thinking Machines Inkling 2 Mini"] --> Math["Math GRPO"] --> SWE["Pi SWE warm-up and 34 GRPO updates"]
+    Base["Thinking Machines Inkling 2 Mini"] --> Short["Self-distillation from verified solutions"] --> Math["Math GRPO"] --> SWE["Pi SWE warm-up and 34 GRPO updates"]
     SWE -->|"Pi LoRA, s034"| Eval["Paired checks on both bases"]
-    SWE --> HU["Hungarian SFT and math/science recovery"]
+    SWE --> HU["Hungarian DeepSeek SFT and math/science follow-up"]
     HU -->|"Pi HU LoRA, HU-R1"| Eval
     Base -->|"Separate third-party weight delta"| Merge["Local uncensored base"] --> Eval
     Eval -->|"SWE, tokens, math/science, Hungarian"| Exports["Validated release candidates"]
@@ -22,6 +22,14 @@ The SWE line uses Pi 1.6.0 and rank-16 attention LoRA. The s034 evaluation uses 
 | Tool calls per trial | −2.05 | Exploratory |
 
 The exploratory output-token ratio against the preceding math-GRPO checkpoint was 0.981×. The 16.5% reduction describes the full line against stock. The math-GRPO checkpoint scored 129/150 vs. 122/150 in DAPO math at a 4K limit and 78/100 vs. 74/100 in science at an 8K limit. The separate combined 8K math/science comparison used 0.891× as many tokens as stock.
+
+Separate single-turn checks on the original base show modest improvements.
+
+| Check | Stock | s034 |
+| --- | ---: | ---: |
+| Held-out math | 93/100 | 95/100 |
+| Held-out science | 74/100 | 77/100 |
+| HumanEval+ pass@1 | 147/164 | 151/164 |
 
 ## Combined checkpoint validation
 

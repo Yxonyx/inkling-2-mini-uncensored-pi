@@ -1,11 +1,15 @@
 # Inkling 2 Mini Pi HU LoRA
 
-Közösségi Inkling 2 Mini-adapter magyar beszélgetéshez és forrásokra épülő kereséshez a Pi kódoló ügynökben. Kiadási tervezet.
+Közösségi, rank-16 LoRA-adapter az Inkling 2 Minihez, magyar beszélgetéshez, magyarázatokhoz és íráshoz a Pi-ben. A HU-R1 változat az önálló desztillációval és GRPO-val tanított s034 adapterre épül.
 
-A kiválasztott HU-R1 checkpoint az s034 SWE-adapterre épül. A magyar finomhangolás 2591 DeepSeek-választ és SWE-példákat használt. Ezt matek- és tudományos példákkal végzett finomhangolás követte. A magyar kiadás célja a természetes magyar válasz és a forrásokkal alátámasztott keresés. A kódolási hatékonysági számok az angol Pi-adapter saját méréséből származnak.
+## Magyar finomhangolás
 
-A [Tinta profil](../profiles/pi-native/models.json) a meglévő Pi ügynökkel működik. A [keresőbővítmény](../docs/pi-search.md) opcionálisan, külön használható. Az adaptert eredeti Inkling 2 Mini alapra tanítottuk. A helyi uncensored Inkling-változat ugyanezt a magyar adaptert külön tölti be. Az összeállítás teljesítményét külön értékeljük.
+A modell 2591 kész DeepSeek V4.1 Flash-válaszon tanult felügyelt finomhangolással. Ezután saját matek- és természettudományos megoldásokkal folytattuk a tanítást, hogy a magyar nyelvi finomhangolás mellett is megtartsa a feladatmegoldó képességeit.
 
-**Felelős használat.** Az uncensored változat kevesebb kérést utasíthat vissza. Korlátozd az ügynök jogosultságait, és ellenőrizd a javasolt műveleteket és válaszokat.
+## Helyi futtatás Pi-ben
+
+Apple Siliconon a [Tinta futtatóprofil](../docs/runtime.md) az MLX előtag-gyorsítótárával újrahasznosítja a korábban feldolgozott kontextust. A külön [Pi keresőbővítmény](../docs/pi-search.md) mindkét adapterrel működik. A találatokat relevancia és forrástípus alapján rangsorolja.
+
+A magyar adapter a helyi uncensored összeállítással is kipróbálható. A finomhangolás célja, hogy az uncensored súlymódosítás mellett is támogassa a feladatmegoldást. Az [angol Pi-adapter](Inkling-2-Mini-Pi-LoRA.md) SWE- és tokenadatai a saját méréséből származnak. Az uncensored változatnál ellenőrizd a válaszokat és a javasolt műveleteket.
 
 Alapmodell: [Thinking Machines Lab Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini).

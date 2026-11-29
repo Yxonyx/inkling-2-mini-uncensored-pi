@@ -2,7 +2,7 @@
 
 # Inkling 2 Mini Uncensored for Pi
 
-Tinta is a community project for running [Thinking Machines Lab’s Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) with the [Pi coding agent](https://github.com/earendil-works/pi). It includes an uncensored setup, token-efficient Pi fine-tuning, and MLX inference optimized for Apple Silicon. The runtime reuses the exact shared prompt prefix across turns. Optional search returns short passages and source links.
+Tinta is a community project for running [Thinking Machines Lab’s Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) with the [Pi coding agent](https://github.com/earendil-works/pi). It combines token-efficient Pi LoRAs with an optional uncensored setup and MLX inference optimized for Apple Silicon. MLX reuses the exact shared prompt prefix across turns. A separate Pi extension adds web search with ranked sources and short excerpts.
 
 **[Quick start](#quick-start)** · **[Benchmark data](RESULTS.md)** · **[Download the published preview](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0)**
 
@@ -34,7 +34,9 @@ Add `--search` for the optional SearXNG extension. The launcher stops its servic
 | [Inkling-2-Mini-Pi-LoRA](model-cards/Inkling-2-Mini-Pi-LoRA.md) | Coding in Pi | s034 release candidate |
 | [Inkling-2-Mini-Pi-HU-LoRA](model-cards/Inkling-2-Mini-Pi-HU-LoRA.md) | Hungarian conversation and optional search | HU-R1 release candidate |
 
-Both release candidates completed a local Pi smoke test on the same uncensored MLX checkpoint. Their combined quality and token use need separate evaluation. The published v0.1.0 preview is an earlier checkpoint.
+The Pi adapter learns from its own shortest verified solutions and then trains with on-policy math and SWE GRPO. The Hungarian variant builds on it with supervised fine-tuning on 2,591 DeepSeek responses. Both adapters work with the separate Pi search extension.
+
+Both release candidates completed a local Pi smoke test on the same uncensored MLX checkpoint. In that configuration, the fine-tuning is intended to support task performance and token efficiency. The SWE figures above are from the original base. The published v0.1.0 preview is an earlier checkpoint.
 
 ## Architecture
 

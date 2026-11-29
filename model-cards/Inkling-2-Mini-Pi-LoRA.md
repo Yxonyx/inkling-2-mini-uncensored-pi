@@ -1,11 +1,17 @@
 # Inkling 2 Mini Pi LoRA
 
-Community adaptation of Thinking Machines Lab's Inkling 2 Mini for the Pi coding agent. Release draft.
+A rank-16 community LoRA for Inkling 2 Mini, trained with self-distillation and on-policy GRPO for Pi. **In Pi 1.6.0, s034 matched the base model’s 47.1% SWE pass rate while using 16.5% fewer output tokens per trial.**
 
-This rank-16 attention LoRA targets fewer tokens on coding tasks. The s034 checkpoint follows math GRPO, a SWE warm-up and 34 SWE-GRPO updates. SWE rewards came from the task graders.
+## Training and results
 
-In Pi 1.6.0, stock and s034 both scored 47.09% across 103 held-out tasks with two rollouts per task. Exploratory paired analysis found 16.5% fewer output tokens per trial and 7.4% fewer on passing trials. See the [evaluation protocol](../docs/evaluation.md). Other agents need their own evaluation.
+The model first learned from its own shortest verified solutions. It then trained with math GRPO and 34 SWE-GRPO updates in Pi. Hidden tests scored the repository fixes.
 
-The [Tinta Pi profile](../profiles/pi-native/models.json) and [optional search extension](../docs/pi-search.md) are separate from the model weights. The local uncensored Inkling variant can use this LoRA as a session-start option. The SWE and token figures above describe the original base. Evaluate the combined variant separately and supervise agent actions when using an uncensored build.
+The paired SWE benchmark covered 103 held-out tasks across two attempts per task. Separate checks found modest gains in held-out math, science and HumanEval+. [Evaluation details](../docs/evaluation.md)
 
-The base is [Thinking Machines Lab Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini), distributed under Apache 2.0.
+## Local use
+
+Tinta pairs the LoRA with exact prompt-prefix reuse in MLX on Apple Silicon. The optional [Pi search extension](../docs/pi-search.md) works with both the English and [Hungarian](Inkling-2-Mini-Pi-HU-LoRA.md) adapters. It ranks results using relevance and source-type signals.
+
+The local uncensored configuration uses the LoRA to help preserve task performance after the weight edit and keep token use lean. The published SWE figures come from the original Inkling 2 Mini base. Both adapters completed a local Pi smoke test on the uncensored checkpoint. Review actions proposed by an uncensored agent before running them.
+
+The base model is [Thinking Machines Lab’s Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini), distributed under Apache 2.0.
