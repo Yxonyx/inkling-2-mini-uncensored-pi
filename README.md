@@ -6,20 +6,15 @@ Run [Thinking Machines Lab’s Inkling 2 Mini](https://huggingface.co/thinkingma
 
 > **Experimental project.** The work so far has focused on experimentation and evaluation. Further fine-tuning is likely.
 
-**[Quick start](#quick-start)** · **[Benchmark data](RESULTS.md)** · **[Download the v0.1.0 LoRA preview](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0)**
-
-[Magyar nyelvű projektoldal](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi-hu)
+**[Download s034 on Hugging Face](https://huggingface.co/kaisers/Inkling-2-Mini-Pi-LoRA)** · **[Quick start](#quick-start)** · **[Benchmark data](RESULTS.md)**
 
 ## Download and checkpoint status
 
 | Checkpoint | Availability and evidence |
 | --- | --- |
 | **v0.1.0 bilingual LoRA** | [Download the earlier standalone preview](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0) for the original Inkling 2 Mini base. |
-| **s034 Pi LoRA** | Release candidate. The SWE result below was measured with s034 on the original base. [Model card](model-cards/Inkling-2-Mini-Pi-LoRA.md) |
-| **HU-R1 Pi LoRA** | Release candidate for Hungarian conversation. [Hungarian project](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi-hu) |
-| **Uncensored MLX build** | Local checkpoint. Both adapters loaded and answered in Pi. The combined SWE and token-use evaluation is separate. [Evaluation plan](docs/evaluation.md#combined-checkpoint-validation) |
-
-The standalone s034 and HU-R1 downloads are planned for Hugging Face.
+| **s034 Pi LoRA** | [Download PEFT or the oMLX adapter](https://huggingface.co/kaisers/Inkling-2-Mini-Pi-LoRA). The SWE result below was measured with s034 on the original base. [Model card](model-cards/Inkling-2-Mini-Pi-LoRA.md) |
+| **Uncensored MLX build** | Local checkpoint. The s034 adapter loaded and answered in Pi. The combined SWE and token-use evaluation is separate. [Evaluation plan](docs/evaluation.md#combined-checkpoint-validation) |
 
 ## Measured on two separate tracks
 
@@ -43,7 +38,7 @@ Add `--search` to enable the SearXNG extension. We recommend it for factual ques
 
 ## Training
 
-The Pi adapter learns from its own shortest verified solutions and then trains with on-policy math and SWE GRPO. The Hungarian variant builds on it with supervised fine-tuning on 2,591 DeepSeek responses. Both adapters work with the separate Pi search extension.
+The Pi adapter learns from its own shortest verified solutions and then trains with on-policy math and SWE GRPO.
 
 ## Architecture
 
