@@ -1,4 +1,4 @@
-<img src="assets/inkling-mlx-banner.png" width="1200" alt="Inkling 2 Mini Pi LoRA for Apple Silicon. Fast local inference with MLX. Tested on uncensored MLX.">
+<img src="assets/inkling-mlx-cover.png" width="1200" alt="Inkling 2 Mini Pi LoRA for Apple Silicon. Fast local inference with MLX. Uncensored MLX support.">
 
 # Inkling 2 Mini Pi LoRA
 
