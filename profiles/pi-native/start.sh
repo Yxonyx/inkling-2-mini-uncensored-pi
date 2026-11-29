@@ -115,4 +115,4 @@ if "$search"; then
 fi
 
 PI_CODING_AGENT_DIR="$state/profile" node_modules/.bin/pi \
-  --provider inkling-local --model inkling-local --offline --no-mcp --no-extensions "$@"
+  --provider inkling-local --model inkling-local --offline --no-mcp --no-extensions --no-skills --no-context-files "$@"
