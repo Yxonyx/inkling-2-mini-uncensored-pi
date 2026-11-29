@@ -4,6 +4,8 @@
 
 Tinta is a community project for running [Thinking Machines Lab’s Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) with the [Pi coding agent](https://github.com/earendil-works/pi). It combines token-efficient Pi LoRAs with an optional uncensored setup and MLX inference optimized for Apple Silicon. MLX reuses the exact shared prompt prefix across turns. A separate Pi extension adds web search with ranked sources and short excerpts.
 
+> **Experimental project.** The work so far has focused on experimentation and evaluation. Further fine-tuning is likely.
+
 **[Quick start](#quick-start)** · **[Benchmark data](RESULTS.md)** · **[Download the published preview](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0)**
 
 [Magyar nyelvű projektoldal](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi-hu)
