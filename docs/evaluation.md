@@ -34,7 +34,7 @@ Separate single-turn checks on the original base show modest improvements.
 
 ## Combined checkpoint validation
 
-s034 loaded and responded in Pi with the local uncensored MLX checkpoint. The SWE and token-use figures above were measured on the original base.
+s034 loaded and responded in Pi with the uncensored MLX checkpoint. The SWE and token-use figures above were measured on the original base. [Full MLX snapshot and bundled s034](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-Pi-Tuned-MLX)
 
 For a full combined-checkpoint evaluation, run s034 with the original and reduced-refusal bases, each with the adapter off and on. Freeze the test tasks first. Keep the grader, Pi tools, sampling and limits identical. Report scores and output tokens across all trials and on passes. Include SWE on untouched repositories and held-out math and science. The comparison measures how much the fine-tune offsets any quality changes from the weight edit and whether token savings carry over.
 

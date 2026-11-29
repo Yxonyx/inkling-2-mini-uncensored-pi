@@ -2,7 +2,7 @@
 
 A rank-16 community LoRA for Inkling 2 Mini, trained with self-distillation and on-policy GRPO for Pi. **In Pi 1.6.0, s034 matched the base model’s 47.1% SWE pass rate while using 16.5% fewer output tokens per trial.**
 
-**[Download weights on Hugging Face](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-MLX-Pi-LoRA)**
+**[Download the standalone s034 adapter](https://huggingface.co/kaisers/Inkling-2-Mini-Pi-Tuned-LoRA)** · **[Full uncensored MLX model with s034](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-Pi-Tuned-MLX)**
 
 ## Training and results
 

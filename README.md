@@ -1,20 +1,19 @@
-<img src="assets/inkling-mlx-cover.png" width="1200" alt="Inkling 2 Mini Pi LoRA for Apple Silicon. Fast local inference with MLX. Uncensored MLX support.">
+<img src="assets/inkling-uncensored-cover.png" width="1200" alt="Inkling 2 Mini Uncensored MLX, with the bundled s034 Pi LoRA for Apple Silicon.">
 
-# Inkling 2 Mini Pi LoRA
+# Inkling 2 Mini Uncensored MLX + Pi LoRA
 
-**s034** is a rank-16 LoRA for [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini), tuned for token-efficient coding in [Pi](https://github.com/earendil-works/pi). We recommend Pi because its tool format and workflow were used for both training and the SWE evaluation.
+Run the full uncensored [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) checkpoint with **s034**, a rank-16 LoRA tuned for token-efficient coding in [Pi](https://github.com/earendil-works/pi). We recommend Pi because its tool format and workflow were used for both training and the SWE evaluation.
 
 > **Experimental project.** The work so far has focused on experimentation and evaluation. Further fine-tuning is likely.
 
-**[Download s034 on Hugging Face](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-MLX-Pi-LoRA)** · **[Quick start](#quick-start)** · **[Web search](#web-search-for-factual-questions)** · **[Benchmark data](RESULTS.md)**
+**[Download the full MLX model](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-Pi-Tuned-MLX)** · **[Quick start](#quick-start)** · **[Web search](#web-search-for-factual-questions)** · **[Benchmark data](RESULTS.md)**
 
 ## What to download
 
 | Component | Use |
 | --- | --- |
-| **s034 Pi LoRA** | Use the `omlx/` export on Apple Silicon. The [same download](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-MLX-Pi-LoRA) also contains PEFT weights for the pinned original Inkling checkpoint. |
-| **Base model** | Start with the public [Inkling 2 Mini oQ4e snapshot](https://huggingface.co/mlx-community/Inkling-2-Mini-oQ4e-mtp), pinned below. |
-| **Uncensored MLX compatibility** | s034 loaded and responded in Pi with a local uncensored base. If you already have a compatible uncensored oMLX snapshot, pass its path to the same launcher. The public download contains the standalone s034 adapter. |
+| **Full uncensored MLX model + s034** | The [complete snapshot](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-Pi-Tuned-MLX) includes the full mixed-precision model, with the AtomicChat uncensored edit merged, and the s034 adapter in `omlx/`. About 23.7 GB. |
+| **Standalone s034 Pi LoRA** | Download the [adapter](https://huggingface.co/kaisers/Inkling-2-Mini-Pi-Tuned-LoRA) in oMLX or PEFT format to use with a compatible base. |
 
 ## Measured on two separate tracks
 
@@ -38,13 +37,12 @@ uv pip sync --python .venv-omlx/bin/python results/m2-max/omlx-requirements.txt
 npm ci --ignore-scripts
 ```
 
-Download the public base (about 16.9 GB) and the oMLX adapter, then launch Pi.
+Download the full MLX snapshot and launch Pi with the included s034 adapter. This setup was smoke-tested on an M2 Max with 64 GiB of unified memory.
 
 ```sh
-MODEL=$(hf download mlx-community/Inkling-2-Mini-oQ4e-mtp \
-  --revision 3eea042751cd296b7266628a8342c1749242e1fe --quiet)
-ADAPTER=$(hf download kaisers/Inkling-2-Mini-Uncensored-MLX-Pi-LoRA --include 'omlx/*' --quiet)
-TINTA_LORA_DIR="$ADAPTER/omlx" sh profiles/pi-native/start.sh "$MODEL"
+MODEL=$(hf download kaisers/Inkling-2-Mini-Uncensored-Pi-Tuned-MLX --quiet)
+TINTA_MEMORY_GUARD=balanced TINTA_LORA_DIR="$MODEL/omlx" \
+  sh profiles/pi-native/start.sh "$MODEL"
 ```
 
 The launcher opens an isolated Pi profile and shuts down the services it started when Pi exits. [Runtime guide](docs/runtime.md)
@@ -54,10 +52,15 @@ The launcher opens an isolated Pi profile and shuts down the services it started
 Use search for recent information, niche facts, and claims that need sources. The Pi extension gives the compact model ranked links and short passages it can cite. Start Docker with Compose, or point `PI_SEARXNG_URL` at a SearXNG instance with JSON search enabled. Then rerun the launch command with `--search`.
 
 ```sh
-TINTA_LORA_DIR="$ADAPTER/omlx" sh profiles/pi-native/start.sh "$MODEL" --search
+TINTA_MEMORY_GUARD=balanced TINTA_LORA_DIR="$MODEL/omlx" \
+  sh profiles/pi-native/start.sh "$MODEL" --search
 ```
 
 Try asking Pi to look something up and cite its sources. Coding sessions can use the launch command above without search. [Search setup and examples](docs/pi-search.md)
+
+## Use s034 on the original base
+
+The standalone adapter card includes a quick start with a smaller MLX Community oQ4e snapshot of the original base. [Standalone s034 setup](https://huggingface.co/kaisers/Inkling-2-Mini-Pi-Tuned-LoRA#run-s034-in-pi-on-apple-silicon)
 
 ## Training
 
