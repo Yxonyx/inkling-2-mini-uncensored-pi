@@ -6,6 +6,8 @@ Tinta is a community project for running [Thinking Machines Lab’s Inkling 2 Mi
 
 **[Quick start](#quick-start)** · **[Benchmark data](RESULTS.md)** · **[Download the published preview](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi/releases/tag/v0.1.0)**
 
+[Magyar nyelvű projektoldal](https://github.com/Yxonyx/inkling-2-mini-uncensored-pi-hu)
+
 ## Measured on two separate tracks
 
 | | Comparison | Result |
