@@ -12,8 +12,19 @@ Run the full uncensored [Inkling 2 Mini](https://huggingface.co/thinkingmachines
 
 | Component | Use |
 | --- | --- |
-| **Full uncensored MLX model + s034** | The [complete snapshot](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-Pi-Tuned-MLX) includes the full mixed-precision model, with the AtomicChat uncensored edit merged, and the s034 adapter in `omlx/`. About 23.7 GB. |
+| **Full uncensored MLX model + s034** | The [complete snapshot](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-Pi-Tuned-MLX) includes the **hybrid 4-bit / 8-bit / BF16** model (48.5% of parameters at 8-bit or full precision; 67.6% of weight bytes), with the AtomicChat uncensored edit merged, and the s034 adapter in `omlx/`. About 23.7 GB. |
 | **Standalone s034 Pi LoRA** | Download the [adapter](https://huggingface.co/kaisers/Inkling-2-Mini-Pi-Tuned-LoRA) in oMLX or PEFT format to use with a compatible base. |
+
+### Precision breakdown
+
+The full MLX snapshot is a **hybrid 4-bit / 8-bit / BF16** build (26.39B parameters, 23.55 GB of weights), not a uniform 4-bit quant:
+
+| Precision | Parameters | Weight size | Layers |
+| --- | ---: | ---: | --- |
+| **4-bit (`nvfp4`)** | **51.5%** (13.59B) | **32.5%** (7.64 GB) | Routed `experts.w13` (layers 0–19) |
+| **8-bit (`affine`)** | **30.9%** (8.15B) | **39.0%** (9.17 GB) | Routed `experts.w2` (all 24 layers, merged uncensored edit) |
+| **8-bit (`mxfp8`)** | **10.3%** (2.72B) | **11.9%** (2.80 GB) | Routed `experts.w13` (layers 20–23) |
+| **Unquantized (`BF16` / `F32`)** | **7.3%** (1.93B) | **16.7%** (3.92 GB) | Attention, embeddings, `lm_head`, vision, norms/routers |
 
 ## Measured on two separate tracks
 
