@@ -35,9 +35,9 @@ Attention, embeddings, `lm_head`, and vision stay in full `BF16`, while the merg
 | | Comparison | Result |
 |---|---|---|
 | **Coding token use** | Inkling 2 Mini stock vs. s034 in Pi 1.6.0, 103 held-out SWE tasks, two rollouts per task | **47.1% pass rate in both arms** and **16.5% fewer output tokens per trial** for s034 |
-| **Full hybrid uncensored + s034 in Pi** | 9-turn live Pi session on M2 Max (64 GiB), oMLX 0.8.2, up to 3.4K prompt tokens | **23–25 tok/s** decode (up to **25.3 tok/s**) and **0.63–0.91 s** warm TTFT on prefix-cache hits (7.5 s cold first turn) |
-| **Local end-to-end time** | Exact prefix reuse off vs. on, one three-read Pi task on an M2 Max with 64 GiB | **24.2 s → 14.3 s** |
 | **Repeated-request latency** | oMLX prefix reuse, three paired runs with an identical 4.8K-token prefix | **11.12 s → 0.65 s** median to the first streamed token |
+| **Local end-to-end time** | Exact prefix reuse off vs. on, one three-read Pi task on an M2 Max with 64 GiB | **24.2 s → 14.3 s** |
+| **Full hybrid uncensored + s034 in Pi** | Live Pi session on an actively used M2 Max (400 GB/s, 64 GiB), oMLX 0.8.2, up to 3.4K prompt tokens | **~25 tok/s** steady warm decode (**24.6–25.3 tok/s** across turns 4–9) and **0.63–0.91 s** warm TTFT on prefix-cache hits *(vs. **37.8–40.6 tok/s** on 4-bit `oQ4e`; scales with bandwidth on M3/M4/M5 Max & Ultra)* |
 
 The SWE token comparison was exploratory. Its estimate on passing trials was 7.4% fewer output tokens. The local runtime figures use fixed weights. The native prefix test reproduced the same generated token IDs, sampled log probabilities, and stop reasons. [SWE protocol](docs/evaluation.md) · [Runtime measurements](RESULTS.md)
 
