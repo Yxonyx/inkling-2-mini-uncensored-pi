@@ -1,0 +1,171 @@
+diff --git a/build.zig b/build.zig
+index e89a7a4..c4140f0 100644
+--- a/build.zig
++++ b/build.zig
+@@ -140,6 +140,8 @@ pub fn build(b: *std.Build) void {
+     const nano = b.addExecutable(.{ .name = "nano", .root_module = nano_module });
+     nano.step.dependOn(&proofs.step);
+     b.installArtifact(nano);
++    const nano_fast = b.addExecutable(.{ .name = "nano", .root_module = nano_module });
++    b.step("nano-only", "Build nano without re-running Lean proof checks").dependOn(&b.addInstallArtifact(nano_fast, .{}).step);
+     const smoke_mac = addSmokeExe(b, "nano-c-smoke", target, optimize, sdk, nano_lib);
+     smoke_mac.step.dependOn(&proofs.step);
+     b.step("c-smoke", "Build native macOS C API smoke test").dependOn(&b.addInstallArtifact(smoke_mac, .{}).step);
+diff --git a/src/mega/dflash2.zig b/src/mega/dflash2.zig
+index 2709c55..014011c 100644
+--- a/src/mega/dflash2.zig
++++ b/src/mega/dflash2.zig
+@@ -368,6 +368,7 @@ pub const Draft = struct {
+     off_logits: u32,
+ 
+     d2_spin: bool = false,
++    use_mma_attn: bool = true,
+     dcut_enabled: bool = false,
+     dcut_r_min: u32 = 1,
+     dcut: DCutState = .{},
+@@ -788,6 +789,7 @@ pub const Draft = struct {
+             .off_hsel = off_hsel,
+             .off_logits = off_logits,
+             .d2_spin = d2_spin,
++            .use_mma_attn = target.knobs.relative_long_fast,
+             .dcut_enabled = dcut_enabled,
+             .dcut_r_min = dcut_r_min,
+         };
+@@ -1371,7 +1373,10 @@ pub const Draft = struct {
+             else
+                 0;
+             const span = (ctx_pos_eff - min_ctx_start) + B;
+-            if (can_gqa4 and B <= 8 and span >= 256) {
++            // Gate df_attention_gqa4_mma_keys[_dyn] on target.knobs.relative_long_fast so
++            // M3/M4/M5 keep the fast MMA path while M1/M2 presets (relative_long_fast=false)
++            // fall back cleanly to df_attention_gqa4[_dyn] and avoid Apple AGX Metal compiler crashes.
++            if (self.use_mma_attn and can_gqa4 and B <= 8 and span >= 256) {
+                 const num_tiles = (span + 15) / 16;
+                 const stripes: u32 = if (use_pipe_state) 16 else @min(@as(u32, 16), @max(@as(u32, 1), num_tiles));
+                 att_p.taps = stripes;
+diff --git a/src/mega/inkling2_loop.zig b/src/mega/inkling2_loop.zig
+index 8790839..170b19c 100644
+--- a/src/mega/inkling2_loop.zig
++++ b/src/mega/inkling2_loop.zig
+@@ -38,6 +38,7 @@ pub const Config = struct {
+     rel_clip: f32,
+     log_scaling_floor: u32,
+     log_scaling_alpha: f32,
++    down_mxfp8: bool = false,
+ 
+     pub fn logicalVisits(self: Config) u32 {
+         return self.loop_start + (self.loop_end - self.loop_start) * self.loop_passes + (@as(u32, @intCast(self.layers.len)) - self.loop_end);
+@@ -224,6 +225,7 @@ pub fn parse(a: std.mem.Allocator, bytes: []const u8) !Config {
+         .rel_clip = @floatCast(try number(text.get("rel_l2_clip_threshold"), null)),
+         .log_scaling_floor = try integer(text.get("log_scaling_n_floor"), null),
+         .log_scaling_alpha = @floatCast(try number(text.get("log_scaling_alpha"), null)),
++        .down_mxfp8 = if (text.get("hybrid_w2_mxfp8")) |v| (v == .bool and v.bool) else false,
+     };
+     if (hidden == 0 or n_layers == 0 or heads == 0 or kv_heads == 0 or head_dim == 0 or
+         heads % kv_heads != 0 or rel_dim == 0 or rel_extent == 0 or window == 0 or conv_taps == 0 or
+@@ -543,7 +545,7 @@ const Lowering = struct {
+         const correction = try self.layerWeight(layer, "mlp.gate.bias", &.{c.experts});
+         const routes = try self.scratch("routes", 2 * c.top_k);
+         try self.b.op(.{ .route_topk = .{ .logits = route_logits, .correction = correction, .out = routes, .experts = c.experts, .top_k = c.top_k, .eps = 1e-20, .scale = c.route_scale } });
+-        const experts = try packed_weights.declareLayer(self.b, layer, c.experts, h, c.intermediate);
++        const experts = try packed_weights.declareLayerHybrid(self.b, layer, c.experts, h, c.intermediate, c.down_mxfp8);
+         const up = try self.scratch("experts_up", c.top_k * c.intermediate);
+         const down = try self.scratch("experts_down", h);
+         try self.b.op(.{ .expert_gate_up = .{ .x = m, .routes = routes, .out = up, .bank = experts.gate_up, .experts = c.experts, .top_k = c.top_k, .gate_cap = c.gate_softcap, .up_cap = c.up_softcap, .round = .bf16, .input_bf16 = true } });
+diff --git a/src/mega/packed.zig b/src/mega/packed.zig
+index e9a4b62..14bd2de 100644
+--- a/src/mega/packed.zig
++++ b/src/mega/packed.zig
+@@ -35,11 +35,24 @@ pub fn namesForLayer(a: std.mem.Allocator, layer: usize) !Names {
+ }
+ 
+ pub fn declareLayer(b: *ir.Builder, layer: usize, experts: u32, hidden: u32, intermediate: u32) !struct { gate_up: ir.PackedProjection, down: ir.PackedProjection } {
+-    const n = try namesForLayer(b.allocator(), layer);
+-    const format = try formatForLayer(layer);
++    return declareLayerHybrid(b, layer, experts, hidden, intermediate, false);
++}
++
++pub fn declareLayerHybrid(b: *ir.Builder, layer: usize, experts: u32, hidden: u32, intermediate: u32, down_mxfp8: bool) !struct { gate_up: ir.PackedProjection, down: ir.PackedProjection } {
++    const up_fmt = try formatForLayer(layer);
++    const down_fmt: Format = if (down_mxfp8) .mxfp8 else up_fmt;
++    const prefix = try std.fmt.allocPrint(b.allocator(), "model.llm.layers.{d}.mlp.experts", .{layer});
++    const w13 = try std.fmt.allocPrint(b.allocator(), "{s}.w13_weight", .{prefix});
++    const w13_scales = try std.fmt.allocPrint(b.allocator(), "{s}.w13_weight_scale", .{prefix});
++    const w13_amax = if (up_fmt == .nvfp4) try std.fmt.allocPrint(b.allocator(), "{s}.w13_weight_amax", .{prefix}) else null;
++    const w13_den = if (up_fmt == .nvfp4) try std.fmt.allocPrint(b.allocator(), "{s}.w13_weight_outer_scale_denominator", .{prefix}) else null;
++    const w2 = try std.fmt.allocPrint(b.allocator(), "{s}.w2_weight", .{prefix});
++    const w2_scales = try std.fmt.allocPrint(b.allocator(), "{s}.w2_weight_scale", .{prefix});
++    const w2_amax = if (down_fmt == .nvfp4) try std.fmt.allocPrint(b.allocator(), "{s}.w2_weight_amax", .{prefix}) else null;
++    const w2_den = if (down_fmt == .nvfp4) try std.fmt.allocPrint(b.allocator(), "{s}.w2_weight_outer_scale_denominator", .{prefix}) else null;
+     return .{
+-        .gate_up = try projection(b, format, n.w13, n.w13_scales, n.w13_amax, n.w13_outer_scale_denominator, experts, 2 * intermediate, hidden),
+-        .down = try projection(b, format, n.w2, n.w2_scales, n.w2_amax, n.w2_outer_scale_denominator, experts, hidden, intermediate),
++        .gate_up = try projection(b, up_fmt, w13, w13_scales, w13_amax, w13_den, experts, 2 * intermediate, hidden),
++        .down = try projection(b, down_fmt, w2, w2_scales, w2_amax, w2_den, experts, hidden, intermediate),
+     };
+ }
+ 
+diff --git a/tools/codegraff_adapter.py b/tools/codegraff_adapter.py
+index 3d0abad..92fbb1e 100644
+--- a/tools/codegraff_adapter.py
++++ b/tools/codegraff_adapter.py
+@@ -201,8 +201,8 @@ def validate_options(payload, maximum, allow_images=False):
+         value = payload.get(name, default)
+         if type(value) not in (int, float) or not math.isfinite(value) or value != default:
+             raise AdapterError('native greedy inference requires {}={}'.format(name, default))
+-    if payload.get('stop') not in (None, [], '') or payload.get('logprobs') or payload.get('reasoning_effort'):
+-        raise AdapterError('stop, logprobs and reasoning_effort controls are not supported')
++    if payload.get('stop') not in (None, [], '') or payload.get('logprobs'):
++        raise AdapterError('stop and logprobs controls are not supported')
+     if payload.get('response_format', {'type': 'text'}) != {'type': 'text'}:
+         raise AdapterError('only text response_format is supported')
+     budget = payload.get('max_completion_tokens', payload.get('max_tokens', maximum))
+diff --git a/tools/inkling_adapter.py b/tools/inkling_adapter.py
+index 960d9ef..c4c4ebc 100644
+--- a/tools/inkling_adapter.py
++++ b/tools/inkling_adapter.py
+@@ -100,6 +100,7 @@ def native_command(
+     loopcd_omega=None,
+     loopcd_weak_pass=None,
+     lsa=False,
++    batch=CHUNK,
+ ):
+     sys_path = Path(__file__).resolve().parent
+     repo_root = sys_path.parent
+@@ -114,7 +115,7 @@ def native_command(
+         for knob in _knobs(sys_path):
+             if knob.split("=")[0] not in drop:
+                 command += ["--knob", knob]
+-    command += ["--knob", "batch=" + str(CHUNK)]
++    command += ["--knob", "batch=" + str(batch)]
+     if drop and inkling_preset.is_file() and knobs is not None:
+         for name in sorted(drop):
+             command += ["--knob", f"{name}=false"]
+@@ -189,7 +190,10 @@ class InklingBackend(Backend):
+                 continue
+             rendered[index] = dict(role="assistant", content=SENTINEL.format(index))
+             splices[index] = record["raw"]
+-        options = dict(tools=tools, add_generation_prompt=True, reasoning_effort=EFFORT)
++        req_effort = payload.get("reasoning_effort") or os.environ.get("TINTA_EFFORT", EFFORT)
++        if req_effort == "off":
++            req_effort = "none"
++        options = dict(tools=tools, add_generation_prompt=True, reasoning_effort=req_effort)
+         text = self.tokenizer.apply_chat_template(rendered, tokenize=False, **options)
+         for index, raw in splices.items():
+             wrapper = WRAPPER.format(SENTINEL.format(index))
+@@ -442,6 +446,7 @@ def main():
+     parser.add_argument("--loopcd-omega", type=float, help="LoopCD contrast scale omega >= 0 (--engine native)")
+     parser.add_argument("--loopcd-weak-pass", type=int, help="1-based LoopCD weak pass index (--engine native)")
+     parser.add_argument("--lsa", action="store_true", help="Enable Q4 Multi-Head LSA + cross-loop reuse (--engine native)")
++    parser.add_argument("--batch", type=int, default=CHUNK, help="Prefill batch tile size (use 1024 for 128K on 64 GiB)")
+     parser.add_argument("--mlx-python", type=Path, help="a Python with mlx-lm, for --engine mlx")
+     parser.add_argument("--port", type=int, default=8080, help="loopback only; 0 chooses a disposable port")
+     parser.add_argument("--context", type=int, default=16384)
+@@ -473,6 +478,7 @@ def main():
+             loopcd_omega=args.loopcd_omega,
+             loopcd_weak_pass=args.loopcd_weak_pass,
+             lsa=args.lsa,
++            batch=args.batch,
+         )
+     else:
+         if any(x is not None for x in (args.knobs, args.draft, args.loop_passes, args.loopcd, args.loopcd_omega, args.loopcd_weak_pass)) or args.lsa:

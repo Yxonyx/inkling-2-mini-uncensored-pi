@@ -97,6 +97,43 @@ PI_CODING_AGENT_DIR="$PWD/runs/native-pi-profile" node_modules/.bin/pi \
   --no-session --no-approve
 ```
 
+## Native Metal runtime (patched `nanoattention` v0.3.4)
+
+`profiles/pi-native/start-nano.sh` runs the hybrid native checkpoint ([`kaisers/Inkling-2-Mini-Uncensored-Pi-Metal`](https://huggingface.co/kaisers/Inkling-2-Mini-Uncensored-Pi-Metal)) through a minimally patched build of [`justrach/nanoattention` v0.3.4](https://github.com/justrach/nanoattention) (MIT) with optional Q8 DFlash 2 speculative decoding ([`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2), Apache 2.0).
+
+### What the patch changes (`patches/nanoattention-v0.3.4-hybrid-m2max.patch`)
+
+1. **Hybrid `MXFP8` `experts.w2` support** (`src/mega/packed.zig`, `src/mega/inkling2_loop.zig`): reads optional `text_config.hybrid_w2_mxfp8: true` so `experts.w2` loads as native 8-bit OCP `MXFP8` across all 24 layers while `experts.w13` remains `NVFP4` (layers 0–19) / `MXFP8` (layers 20–23). Standard upstream `NVFP4` checkpoints keep identical default behavior (`hybrid_w2_mxfp8 = false`).
+2. **Cross-generation Apple Silicon safety** (`src/mega/dflash2.zig`): gates `df_attention_gqa4_mma_keys[_dyn]` on `target.knobs.relative_long_fast`. M3/M4/M5 presets (`inkling.json`, `relative_long_fast=true`) run the full upstream MMA fast path, while M1/M2 presets (`inkling-m2.json`, `relative_long_fast=false`, `d2_gate=false`) fall back cleanly to `df_attention_gqa4[_dyn]` and avoid Apple AGX Metal compiler crashes.
+3. **Adapter ergonomics** (`tools/inkling_adapter.py`, `tools/codegraff_adapter.py`): forwards `reasoning_effort` (`none`/`low`/`medium`/`high`, mapping `off` → `none`) and exposes `--batch` (e.g. `1024` for 128K context inside 64 GiB unified memory).
+4. **Fast Zig target** (`build.zig`): adds a `nano-only` build step that skips re-running Lean proofs.
+
+### Building `nano` from source (optional)
+
+By default, `start-nano.sh` downloads `nano-hybrid-v0.3.4-aarch64-macos.tar.gz` from GitHub Release `v0.2.0` and verifies its SHA-256 (`7f5e74899134a8ba407a30ac45c3b7cbb6666b9c159a132dbefb7783ac065728`). To build from upstream source instead (requires macOS Command Line Tools and Zig 0.17.0):
+
+```sh
+git clone --branch v0.3.4 --depth 1 https://github.com/justrach/nanoattention.git
+cd nanoattention
+git apply /path/to/inkling-2-mini-uncensored-pi/patches/nanoattention-v0.3.4-hybrid-m2max.patch
+zig build nano-only -Doptimize=ReleaseFast
+```
+
+Then pass your compiled binary to `start-nano.sh`:
+
+```sh
+TINTA_NANO_BIN=/path/to/nanoattention/zig-out/bin/nano \
+  sh profiles/pi-native/start-nano.sh "$MODEL" --draft "$DRAFT"
+```
+
+### Environment overrides
+
+- `TINTA_NANO_KNOBS`: path to a custom knobs JSON preset (overrides M1/M2 vs M3/M4/M5 auto-detect).
+- `TINTA_NANO_CONTEXT`: context window in tokens (defaults to `131072` on `>=48 GiB`, `16384` on `<48 GiB`).
+- `TINTA_NANO_BATCH`: prefill batch tile size (defaults to `4096` on `>=128 GiB`, `1024` on `48–127 GiB` at `>=64K` context, `512` on `<48 GiB`).
+- `TINTA_EFFORT`: default reasoning effort (`none`, `low`, `medium`, `high`; default `low`).
+- `TINTA_NANO_PORT`: loopback HTTP port (default `17485`).
+
 ## License
 
 The project code is available under [Apache 2.0](../LICENSE). Model weights and dependencies are distributed by their respective publishers.

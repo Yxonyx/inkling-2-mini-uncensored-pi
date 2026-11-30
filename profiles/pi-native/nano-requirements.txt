@@ -1,0 +1,7 @@
+# Minimal Python dependencies for profiles/pi-native/start-nano.sh
+# (tokenizer rendering for the patched justrach/nanoattention OpenAI adapter).
+# No PyTorch, MLX, or oMLX required for the native Zig+Metal path.
+transformers==5.22.2
+huggingface-hub==2.4.0
+tokenizers==0.23.3
+jinja2==3.1.6
