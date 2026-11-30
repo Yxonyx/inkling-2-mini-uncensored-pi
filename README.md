@@ -26,11 +26,16 @@ The full MLX snapshot is a **hybrid 4-bit / 8-bit / BF16** build (26.39B paramet
 | **8-bit (`mxfp8`)** | **10.3%** (2.72B) | **11.9%** (2.80 GB) | Routed `experts.w13` (layers 20–23) |
 | **Unquantized (`BF16` / `F32`)** | **7.3%** (1.93B) | **16.7%** (3.92 GB) | Attention, embeddings, `lm_head`, vision, norms/routers |
 
+Attention, embeddings, `lm_head`, and vision stay in full `BF16`, while the merged uncensored `experts.w2` weights are stored as `8-bit affine` instead of being re-quantized to 4-bit — preserving quality where 4-bit hurts most, while keeping `s034` modular in `omlx/`.
+
+**Mac memory guide:** recommended for **48–64+ GiB** Apple Silicon Macs (~23–27 GB unified memory in use with active context). On **24–32 GiB** Macs, use the [standalone s034 LoRA](https://huggingface.co/kaisers/Inkling-2-Mini-Pi-Tuned-LoRA#run-s034-in-pi-on-apple-silicon) on the smaller 16.9 GB 4-bit `oQ4e` base.
+
 ## Measured on two separate tracks
 
 | | Comparison | Result |
 |---|---|---|
 | **Coding token use** | Inkling 2 Mini stock vs. s034 in Pi 1.6.0, 103 held-out SWE tasks, two rollouts per task | **47.1% pass rate in both arms** and **16.5% fewer output tokens per trial** for s034 |
+| **Full hybrid uncensored + s034 in Pi** | 9-turn live Pi session on M2 Max (64 GiB), oMLX 0.8.2, up to 3.4K prompt tokens | **23–25 tok/s** decode (up to **25.3 tok/s**) and **0.63–0.91 s** warm TTFT on prefix-cache hits (7.5 s cold first turn) |
 | **Local end-to-end time** | Exact prefix reuse off vs. on, one three-read Pi task on an M2 Max with 64 GiB | **24.2 s → 14.3 s** |
 | **Repeated-request latency** | oMLX prefix reuse, three paired runs with an identical 4.8K-token prefix | **11.12 s → 0.65 s** median to the first streamed token |
 
